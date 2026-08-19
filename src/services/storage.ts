@@ -75,7 +75,7 @@ export class StorageService {
   }
 
   static getGuests(): Guest[] {
-    return this.get<Guest[]>(STORAGE_KEYS.GUESTS, SEED_GUESTS);
+    return this.get<Guest[]>(STORAGE_KEYS.GUESTS, []);
   }
 
   static saveGuests(guests: Guest[]): void {
@@ -83,7 +83,7 @@ export class StorageService {
   }
 
   static getIngredients(): Ingredient[] {
-    return this.get<Ingredient[]>(STORAGE_KEYS.INGREDIENTS, SEED_INGREDIENTS);
+    return this.get<Ingredient[]>(STORAGE_KEYS.INGREDIENTS, []);
   }
 
   static saveIngredients(ingredients: Ingredient[]): void {
@@ -91,7 +91,7 @@ export class StorageService {
   }
 
   static getRecipes(): RecipeCard[] {
-    return this.get<RecipeCard[]>(STORAGE_KEYS.RECIPES, SEED_RECIPES);
+    return this.get<RecipeCard[]>(STORAGE_KEYS.RECIPES, []);
   }
 
   static saveRecipes(recipes: RecipeCard[]): void {
@@ -99,7 +99,7 @@ export class StorageService {
   }
 
   static getMenus(): Menu[] {
-    return this.get<Menu[]>(STORAGE_KEYS.MENUS, SEED_MENUS);
+    return this.get<Menu[]>(STORAGE_KEYS.MENUS, []);
   }
 
   static saveMenus(menus: Menu[]): void {
@@ -107,7 +107,7 @@ export class StorageService {
   }
 
   static getMealPlans(): MealPlan[] {
-    return this.get<MealPlan[]>(STORAGE_KEYS.MEAL_PLANS, SEED_MEAL_PLANS);
+    return this.get<MealPlan[]>(STORAGE_KEYS.MEAL_PLANS, []);
   }
 
   static saveMealPlans(plans: MealPlan[]): void {
@@ -115,7 +115,7 @@ export class StorageService {
   }
 
   static getSuppliers(): Supplier[] {
-    return this.get<Supplier[]>(STORAGE_KEYS.SUPPLIERS, SEED_SUPPLIERS);
+    return this.get<Supplier[]>(STORAGE_KEYS.SUPPLIERS, []);
   }
 
   static saveSuppliers(suppliers: Supplier[]): void {
@@ -123,7 +123,7 @@ export class StorageService {
   }
 
   static getSupplierPrices(): SupplierPriceRecord[] {
-    return this.get<SupplierPriceRecord[]>(STORAGE_KEYS.SUPPLIER_PRICES, SEED_SUPPLIER_PRICES);
+    return this.get<SupplierPriceRecord[]>(STORAGE_KEYS.SUPPLIER_PRICES, []);
   }
 
   static saveSupplierPrices(prices: SupplierPriceRecord[]): void {
@@ -139,7 +139,7 @@ export class StorageService {
   }
 
   static getInventoryMovements(): InventoryMovement[] {
-    return this.get<InventoryMovement[]>(STORAGE_KEYS.INVENTORY_MOVEMENTS, SEED_MOVEMENTS);
+    return this.get<InventoryMovement[]>(STORAGE_KEYS.INVENTORY_MOVEMENTS, []);
   }
 
   static saveInventoryMovements(movements: InventoryMovement[]): void {
@@ -147,7 +147,7 @@ export class StorageService {
   }
 
   static getWasteRecords(): WasteRecord[] {
-    return this.get<WasteRecord[]>(STORAGE_KEYS.WASTE_RECORDS, SEED_WASTE_RECORDS);
+    return this.get<WasteRecord[]>(STORAGE_KEYS.WASTE_RECORDS, []);
   }
 
   static saveWasteRecords(records: WasteRecord[]): void {
@@ -155,7 +155,7 @@ export class StorageService {
   }
 
   static getForecastFeedback(): ForecastFeedback[] {
-    return this.get<ForecastFeedback[]>(STORAGE_KEYS.FORECAST_FEEDBACK, SEED_FORECAST_FEEDBACK);
+    return this.get<ForecastFeedback[]>(STORAGE_KEYS.FORECAST_FEEDBACK, []);
   }
 
   static saveForecastFeedback(feedbacks: ForecastFeedback[]): void {
@@ -163,21 +163,7 @@ export class StorageService {
   }
 
   static getAuditLogs(): AuditLog[] {
-    return this.get<AuditLog[]>(STORAGE_KEYS.AUDIT_LOGS, [
-      {
-        id: 'aud-01',
-        timestamp: new Date(Date.now() - 3600000 * 4).toISOString(),
-        userId: 'usr-admin',
-        userName: 'Gestor Geral (Admin)',
-        action: 'setting_change',
-        entityType: 'settings',
-        entityId: 'settings-root',
-        entityName: 'Repasse Café da Manhã',
-        previousValue: 'R$ 28,00',
-        newValue: 'R$ 30,00',
-        details: 'Reajuste do valor repassado pelo hotel por diária'
-      }
-    ]);
+    return this.get<AuditLog[]>(STORAGE_KEYS.AUDIT_LOGS, []);
   }
 
   static saveAuditLogs(logs: AuditLog[]): void {

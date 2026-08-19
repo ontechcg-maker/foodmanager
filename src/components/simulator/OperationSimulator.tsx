@@ -15,14 +15,14 @@ import {
 import { useApp } from '../../context/AppContext';
 
 export const OperationSimulator: React.FC = () => {
-  const { settings } = useApp();
+  const { settings, totalGuestsToday } = useApp();
 
   const [simDays, setSimDays] = useState<number>(5);
-  const [simGuests, setSimGuests] = useState<number>(100);
-  const [lunchAdherence, setLunchAdherence] = useState<number>(70);
-  const [dinnerAdherence, setDinnerAdherence] = useState<number>(80);
-  const [avgLunchPrice, setAvgLunchPrice] = useState<number>(55);
-  const [avgDinnerPrice, setAvgDinnerPrice] = useState<number>(60);
+  const [simGuests, setSimGuests] = useState<number>(totalGuestsToday || 100);
+  const [lunchAdherence, setLunchAdherence] = useState<number>(settings.defaultLunchAdherencePercent || 70);
+  const [dinnerAdherence, setDinnerAdherence] = useState<number>(settings.defaultDinnerAdherencePercent || 80);
+  const [avgLunchPrice, setAvgLunchPrice] = useState<number>(settings.lunchFixedPricePerGuest || 68);
+  const [avgDinnerPrice, setAvgDinnerPrice] = useState<number>(settings.dinnerFixedPricePerGuest || 55);
   const [breakfastTransfer, setBreakfastTransfer] = useState<number>(settings.breakfastTransferPerGuest || 30);
 
   // Cálculos da Simulação

@@ -187,6 +187,17 @@ export class SupabaseService {
     }
   }
 
+  static async deleteIngredient(ingredientId: string): Promise<boolean> {
+    const client = getSupabaseClient();
+    if (!client) return false;
+    try {
+      const { error } = await client.from('ingredients').delete().eq('id', ingredientId);
+      return !error;
+    } catch (e) {
+      return false;
+    }
+  }
+
   // ==========================================
   // FICHAS TÉCNICAS (RECEITAS)
   // ==========================================
@@ -242,6 +253,17 @@ export class SupabaseService {
     }
   }
 
+  static async deleteRecipe(recipeId: string): Promise<boolean> {
+    const client = getSupabaseClient();
+    if (!client) return false;
+    try {
+      const { error } = await client.from('recipes').delete().eq('id', recipeId);
+      return !error;
+    } catch (e) {
+      return false;
+    }
+  }
+
   // ==========================================
   // CARDÁPIOS
   // ==========================================
@@ -289,6 +311,17 @@ export class SupabaseService {
       return !error;
     } catch (e) {
       console.warn('Erro ao salvar cardápio no Supabase:', e);
+      return false;
+    }
+  }
+
+  static async deleteMenu(menuId: string): Promise<boolean> {
+    const client = getSupabaseClient();
+    if (!client) return false;
+    try {
+      const { error } = await client.from('menus').delete().eq('id', menuId);
+      return !error;
+    } catch (e) {
       return false;
     }
   }
@@ -352,6 +385,17 @@ export class SupabaseService {
     }
   }
 
+  static async deleteMealPlan(planId: string): Promise<boolean> {
+    const client = getSupabaseClient();
+    if (!client) return false;
+    try {
+      const { error } = await client.from('meal_plans').delete().eq('id', planId);
+      return !error;
+    } catch (e) {
+      return false;
+    }
+  }
+
   // ==========================================
   // FORNECEDORES & COTAÇÕES
   // ==========================================
@@ -396,6 +440,56 @@ export class SupabaseService {
       return !error;
     } catch (e) {
       console.warn('Erro ao salvar fornecedor no Supabase:', e);
+      return false;
+    }
+  }
+
+  static async deleteSupplier(supplierId: string): Promise<boolean> {
+    const client = getSupabaseClient();
+    if (!client) return false;
+    try {
+      const { error } = await client.from('suppliers').delete().eq('id', supplierId);
+      return !error;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  static async fetchSupplierPrices(): Promise<SupplierPriceRecord[] | null> {
+    const client = getSupabaseClient();
+    if (!client) return null;
+
+    try {
+      const { data, error } = await client.from('supplier_prices').select('*');
+      if (error || !data) return null;
+      return data.map(row => ({
+        ...row.raw_data,
+        id: row.id,
+        supplierId: row.supplier_id,
+        ingredientId: row.ingredient_id,
+        price: Number(row.quoted_price),
+        date: row.raw_data?.date || new Date().toISOString().split('T')[0]
+      }));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  static async upsertSupplierPrice(price: SupplierPriceRecord): Promise<boolean> {
+    const client = getSupabaseClient();
+    if (!client) return false;
+
+    try {
+      const { error } = await client.from('supplier_prices').upsert({
+        id: price.id,
+        supplier_id: price.supplierId,
+        ingredient_id: price.ingredientId,
+        quoted_price: price.price,
+        raw_data: price,
+        updated_at: new Date().toISOString()
+      });
+      return !error;
+    } catch (e) {
       return false;
     }
   }
@@ -450,6 +544,137 @@ export class SupabaseService {
   }
 
   // ==========================================
+  // MOVIMENTAÇÕES DE ESTOQUE & DESPERDÍCIO
+  // ==========================================
+  static async fetchInventoryMovements(): Promise<InventoryMovement[] | null> {
+    const client = getSupabaseClient();
+    if (!client) return null;
+    try {
+      const { data, error } = await client.from('inventory_movements').select('*').order('date', { ascending: false });
+      if (error || !data) return null;
+      return data.map(row => ({
+        ...row.raw_data,
+        id: row.id,
+        date: row.date,
+        ingredientId: row.ingredient_id,
+        type: row.movement_type,
+        quantity: Number(row.quantity),
+        unitPrice: Number(row.unit_price),
+        totalValue: Number(row.total_value),
+        reason: row.notes || row.raw_data?.reason
+      }));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  static async insertInventoryMovement(mov: InventoryMovement): Promise<boolean> {
+    const client = getSupabaseClient();
+    if (!client) return false;
+
+    try {
+      const { error } = await client.from('inventory_movements').insert({
+        id: mov.id,
+        date: mov.date,
+        ingredient_id: mov.ingredientId,
+        movement_type: mov.type,
+        quantity: mov.quantity,
+        unit_price: mov.unitPrice,
+        total_value: mov.totalValue,
+        notes: mov.reason,
+        raw_data: mov
+      });
+      return !error;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  static async fetchWasteRecords(): Promise<WasteRecord[] | null> {
+    const client = getSupabaseClient();
+    if (!client) return null;
+    try {
+      const { data, error } = await client.from('waste_records').select('*').order('date', { ascending: false });
+      if (error || !data) return null;
+      return data.map(row => ({
+        ...row.raw_data,
+        id: row.id,
+        date: row.date,
+        totalCost: Number(row.total_cost_loss)
+      }));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  static async insertWasteRecord(waste: WasteRecord): Promise<boolean> {
+    const client = getSupabaseClient();
+    if (!client) return false;
+
+    try {
+      const { error } = await client.from('waste_records').insert({
+        id: waste.id,
+        date: waste.date,
+        total_cost_loss: waste.totalCost,
+        raw_data: waste
+      });
+      return !error;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  static async fetchAuditLogs(): Promise<AuditLog[] | null> {
+    const client = getSupabaseClient();
+    if (!client) return null;
+    try {
+      const { data, error } = await client.from('audit_logs').select('*').order('timestamp', { ascending: false }).limit(100);
+      if (error || !data) return null;
+      return data.map(row => ({
+        ...row.raw_data,
+        id: row.id,
+        timestamp: row.timestamp,
+        userId: row.user_id,
+        userName: row.user_name,
+        action: row.action,
+        entityType: row.entity_type,
+        entityId: row.entity_id,
+        entityName: row.entity_name,
+        previousValue: row.previous_value,
+        newValue: row.new_value,
+        details: row.details
+      }));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  static async insertAuditLog(log: AuditLog): Promise<boolean> {
+    const client = getSupabaseClient();
+    if (!client) return false;
+
+    try {
+      const { error } = await client.from('audit_logs').insert({
+        id: log.id,
+        timestamp: log.timestamp,
+        user_id: log.userId,
+        user_name: log.userName,
+        action: log.action,
+        entity_type: log.entityType,
+        entity_id: log.entityId,
+        entity_name: log.entityName,
+        previous_value: log.previousValue,
+        new_value: log.newValue,
+        details: log.details,
+        raw_data: log
+      });
+      return !error;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // ==========================================
   // SINCRONIZAÇÃO COMPLETA BIDIRECIONAL
   // ==========================================
   static async syncAllLocalToSupabase(bundle: {
@@ -468,33 +693,18 @@ export class SupabaseService {
     }
 
     try {
-      // 1. Settings
       await this.saveSettings(bundle.settings);
-
-      // 2. Guests
       for (const g of bundle.guests) await this.upsertGuest(g);
-
-      // 3. Ingredients
       for (const i of bundle.ingredients) await this.upsertIngredient(i);
-
-      // 4. Recipes
       for (const r of bundle.recipes) await this.upsertRecipe(r);
-
-      // 5. Menus
       for (const m of bundle.menus) await this.upsertMenu(m);
-
-      // 6. MealPlans
       for (const p of bundle.mealPlans) await this.upsertMealPlan(p);
-
-      // 7. Suppliers
       for (const s of bundle.suppliers) await this.upsertSupplier(s);
-
-      // 8. PurchaseOrders
       for (const o of bundle.purchaseOrders) await this.upsertPurchaseOrder(o);
 
       return { 
         success: true, 
-        message: 'Todos os dados locais foram sincronizados e gravados no Supabase com sucesso!' 
+        message: 'Todos os dados foram sincronizados no Supabase com sucesso!' 
       };
     } catch (e: any) {
       return { success: false, message: `Erro na sincronização: ${e?.message || e}` };

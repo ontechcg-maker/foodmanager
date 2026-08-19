@@ -21,8 +21,13 @@ import { AIEngine } from '../../services/aiEngine';
 export const BreakfastModule: React.FC = () => {
   const { totalGuestsToday, settings, updateSettings, showToast } = useApp();
 
-  const [guestCount, setGuestCount] = useState<number>(totalGuestsToday || 80);
+  const [guestCount, setGuestCount] = useState<number>(totalGuestsToday);
   const [transferPerGuest, setTransferPerGuest] = useState<number>(settings.breakfastTransferPerGuest || 30.00);
+
+  // Sincroniza se o número de hóspedes mudar no banco
+  React.useEffect(() => {
+    setGuestCount(totalGuestsToday);
+  }, [totalGuestsToday]);
 
   // Parâmetros de custos por hóspede
   const [foodCostPerGuest, setFoodCostPerGuest] = useState<number>(9.80);

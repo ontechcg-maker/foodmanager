@@ -220,7 +220,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         sbMenus,
         sbPlans,
         sbSuppliers,
-        sbOrders
+        sbOrders,
+        sbPrices,
+        sbWaste,
+        sbMovements,
+        sbAudit
       ] = await Promise.all([
         SupabaseService.fetchSettings(),
         SupabaseService.fetchGuests(),
@@ -229,7 +233,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         SupabaseService.fetchMenus(),
         SupabaseService.fetchMealPlans(),
         SupabaseService.fetchSuppliers(),
-        SupabaseService.fetchPurchaseOrders()
+        SupabaseService.fetchPurchaseOrders(),
+        SupabaseService.fetchSupplierPrices(),
+        SupabaseService.fetchWasteRecords(),
+        SupabaseService.fetchInventoryMovements(),
+        SupabaseService.fetchAuditLogs()
       ]);
 
       if (sbSettings) {
@@ -263,6 +271,22 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       if (sbOrders) {
         setPurchaseOrdersState(sbOrders);
         StorageService.savePurchaseOrders(sbOrders);
+      }
+      if (sbPrices) {
+        setSupplierPricesState(sbPrices);
+        StorageService.saveSupplierPrices(sbPrices);
+      }
+      if (sbWaste) {
+        setWasteRecordsState(sbWaste);
+        StorageService.saveWasteRecords(sbWaste);
+      }
+      if (sbMovements) {
+        setInventoryMovementsState(sbMovements);
+        StorageService.saveInventoryMovements(sbMovements);
+      }
+      if (sbAudit) {
+        setAuditLogsState(sbAudit);
+        StorageService.saveAuditLogs(sbAudit);
       }
 
       setIsSupabaseConnected(true);
@@ -339,6 +363,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updated = [newGuest, ...guests];
     setGuestsState(updated);
     StorageService.saveGuests(updated);
+    if (isSupabaseConfigured()) {
+      SupabaseService.upsertGuest(newGuest).catch(e => console.warn('Falha Supabase guest', e));
+    }
     StorageService.logAction('create', 'guest', newGuest.id, newGuest.name, undefined, `${newGuest.adultsCount}A + ${newGuest.childrenCount}C`);
     showToast('Hóspede cadastrado com sucesso!');
   };
@@ -347,6 +374,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updated = guests.map(g => g.id === id ? { ...g, ...patch } : g);
     setGuestsState(updated);
     StorageService.saveGuests(updated);
+    const target = updated.find(g => g.id === id);
+    if (target && isSupabaseConfigured()) {
+      SupabaseService.upsertGuest(target).catch(e => console.warn('Falha Supabase guest update', e));
+    }
     StorageService.logAction('update', 'guest', id, patch.name || 'Hóspede');
     showToast('Hóspede atualizado!');
   };
@@ -356,6 +387,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updated = guests.filter(g => g.id !== id);
     setGuestsState(updated);
     StorageService.saveGuests(updated);
+    if (isSupabaseConfigured()) {
+      SupabaseService.deleteGuest(id).catch(e => console.warn('Falha Supabase guest delete', e));
+    }
     if (target) {
       StorageService.logAction('delete', 'guest', id, target.name);
     }
@@ -371,6 +405,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updated = [...ingredients, newIng];
     setIngredientsState(updated);
     StorageService.saveIngredients(updated);
+    if (isSupabaseConfigured()) {
+      SupabaseService.upsertIngredient(newIng).catch(e => console.warn('Falha Supabase ingredient', e));
+    }
     StorageService.logAction('create', 'ingredient', newIng.id, newIng.name, undefined, `Preço: R$ ${newIng.currentPrice}`);
     showToast('Ingrediente cadastrado!');
   };
@@ -380,6 +417,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updated = ingredients.map(i => i.id === id ? { ...i, ...patch } : i);
     setIngredientsState(updated);
     StorageService.saveIngredients(updated);
+    const target = updated.find(i => i.id === id);
+    if (target && isSupabaseConfigured()) {
+      SupabaseService.upsertIngredient(target).catch(e => console.warn('Falha Supabase ingredient update', e));
+    }
     if (prev && patch.currentPrice && patch.currentPrice !== prev.currentPrice) {
       StorageService.logAction('price_change', 'ingredient', id, prev.name, `R$ ${prev.currentPrice}`, `R$ ${patch.currentPrice}`, 'Alteração no preço de compra do ingrediente');
     } else {
@@ -393,6 +434,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updated = ingredients.filter(i => i.id !== id);
     setIngredientsState(updated);
     StorageService.saveIngredients(updated);
+    if (isSupabaseConfigured()) {
+      SupabaseService.deleteIngredient(id).catch(e => console.warn('Falha Supabase ingredient delete', e));
+    }
     if (target) {
       StorageService.logAction('delete', 'ingredient', id, target.name);
     }
@@ -440,6 +484,12 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     setInventoryMovementsState(updatedMovs);
     StorageService.saveInventoryMovements(updatedMovs);
 
+    if (isSupabaseConfigured()) {
+      const updatedTarget = updatedIngs.find(i => i.id === ingredientId);
+      if (updatedTarget) SupabaseService.upsertIngredient(updatedTarget).catch(() => {});
+      SupabaseService.insertInventoryMovement(movement).catch(() => {});
+    }
+
     StorageService.logAction('stock_adjustment', 'inventory', target.id, target.name, `${target.currentStock} ${target.unit}`, `${newStock} ${target.unit}`, `Movimentação do tipo: ${type}. Motivo: ${reason}`);
     showToast(`Estoque de ${target.name} atualizado para ${newStock} ${target.unit}`);
   };
@@ -455,6 +505,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updated = [...recipes, newRecipe];
     setRecipesState(updated);
     StorageService.saveRecipes(updated);
+    if (isSupabaseConfigured()) {
+      SupabaseService.upsertRecipe(newRecipe).catch(e => console.warn('Falha Supabase recipe', e));
+    }
     StorageService.logAction('create', 'recipe', newRecipe.id, newRecipe.name, undefined, `Custo: R$ ${newRecipe.totalCostPerPortion}`);
     showToast('Ficha Técnica criada com sucesso!');
   };
@@ -464,6 +517,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updated = recipes.map(r => r.id === id ? { ...r, ...patch } : r);
     setRecipesState(updated);
     StorageService.saveRecipes(updated);
+    const target = updated.find(r => r.id === id);
+    if (target && isSupabaseConfigured()) {
+      SupabaseService.upsertRecipe(target).catch(e => console.warn('Falha Supabase recipe update', e));
+    }
     StorageService.logAction('update', 'recipe', id, prev?.name || 'Receita', undefined, undefined, 'Ficha técnica recalculada');
     showToast('Ficha Técnica atualizada!');
   };
@@ -473,6 +530,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updated = recipes.filter(r => r.id !== id);
     setRecipesState(updated);
     StorageService.saveRecipes(updated);
+    if (isSupabaseConfigured()) {
+      SupabaseService.deleteRecipe(id).catch(e => console.warn('Falha Supabase recipe delete', e));
+    }
     if (target) {
       StorageService.logAction('delete', 'recipe', id, target.name);
     }
@@ -488,6 +548,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updated = [...menus, newMenu];
     setMenusState(updated);
     StorageService.saveMenus(updated);
+    if (isSupabaseConfigured()) {
+      SupabaseService.upsertMenu(newMenu).catch(e => console.warn('Falha Supabase menu', e));
+    }
     StorageService.logAction('create', 'menu', newMenu.id, newMenu.name);
     showToast('Cardápio criado!');
   };
@@ -497,6 +560,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updated = menus.map(m => m.id === id ? { ...m, ...patch } : m);
     setMenusState(updated);
     StorageService.saveMenus(updated);
+    const target = updated.find(m => m.id === id);
+    if (target && isSupabaseConfigured()) {
+      SupabaseService.upsertMenu(target).catch(e => console.warn('Falha Supabase menu update', e));
+    }
     StorageService.logAction('update', 'menu', id, prev?.name || 'Cardápio');
     showToast('Cardápio atualizado!');
   };
@@ -506,6 +573,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updated = menus.filter(m => m.id !== id);
     setMenusState(updated);
     StorageService.saveMenus(updated);
+    if (isSupabaseConfigured()) {
+      SupabaseService.deleteMenu(id).catch(e => console.warn('Falha Supabase menu delete', e));
+    }
     if (target) {
       StorageService.logAction('delete', 'menu', id, target.name);
     }
@@ -521,6 +591,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updated = [newPlan, ...mealPlans];
     setMealPlansState(updated);
     StorageService.saveMealPlans(updated);
+    if (isSupabaseConfigured()) {
+      SupabaseService.upsertMealPlan(newPlan).catch(e => console.warn('Falha Supabase meal plan', e));
+    }
     StorageService.logAction('create', 'meal_plan', newPlan.id, `${newPlan.menuName} (${newPlan.date})`, undefined, `${newPlan.estimatedMealsCount} refeições previstas`);
     showToast('Planejamento de Refeição gerado pela IA!');
   };
@@ -529,6 +602,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updated = mealPlans.map(mp => mp.id === id ? { ...mp, ...patch } : mp);
     setMealPlansState(updated);
     StorageService.saveMealPlans(updated);
+    const target = updated.find(mp => mp.id === id);
+    if (target && isSupabaseConfigured()) {
+      SupabaseService.upsertMealPlan(target).catch(e => console.warn('Falha Supabase meal plan update', e));
+    }
     StorageService.logAction('update', 'meal_plan', id, 'Planejamento de Refeição');
     showToast('Planejamento atualizado!');
   };
@@ -542,6 +619,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updated = [...suppliers, newSup];
     setSuppliersState(updated);
     StorageService.saveSuppliers(updated);
+    if (isSupabaseConfigured()) {
+      SupabaseService.upsertSupplier(newSup).catch(e => console.warn('Falha Supabase supplier', e));
+    }
     StorageService.logAction('create', 'supplier', newSup.id, newSup.name);
     showToast('Fornecedor cadastrado!');
   };
@@ -550,6 +630,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updated = suppliers.map(s => s.id === id ? { ...s, ...patch } : s);
     setSuppliersState(updated);
     StorageService.saveSuppliers(updated);
+    const target = updated.find(s => s.id === id);
+    if (target && isSupabaseConfigured()) {
+      SupabaseService.upsertSupplier(target).catch(e => console.warn('Falha Supabase supplier update', e));
+    }
     showToast('Fornecedor atualizado!');
   };
 
@@ -561,6 +645,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updated = [newPrice, ...supplierPrices];
     setSupplierPricesState(updated);
     StorageService.saveSupplierPrices(updated);
+    if (isSupabaseConfigured()) {
+      SupabaseService.upsertSupplierPrice(newPrice).catch(e => console.warn('Falha Supabase supplier price', e));
+    }
     showToast('Cotação de preço registrada!');
   };
 
@@ -575,6 +662,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updated = [newOrder, ...purchaseOrders];
     setPurchaseOrdersState(updated);
     StorageService.savePurchaseOrders(updated);
+    if (isSupabaseConfigured()) {
+      SupabaseService.upsertPurchaseOrder(newOrder).catch(e => console.warn('Falha Supabase purchase order', e));
+    }
     StorageService.logAction('order_create', 'purchase', newOrder.id, newOrder.code, undefined, `R$ ${newOrder.totalAmount}`, 'Ordem de compra gerada a partir da lista recomendada');
     showToast(`Ordem de Compra ${newOrder.code} gerada com sucesso!`);
   };
@@ -583,6 +673,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updated = purchaseOrders.map(po => po.id === id ? { ...po, status } : po);
     setPurchaseOrdersState(updated);
     StorageService.savePurchaseOrders(updated);
+    const target = updated.find(po => po.id === id);
+    if (target && isSupabaseConfigured()) {
+      SupabaseService.upsertPurchaseOrder(target).catch(e => console.warn('Falha Supabase po status update', e));
+    }
     StorageService.logAction('update', 'purchase', id, 'Ordem de Compra', undefined, status, `Status alterado para ${status}`);
     showToast(`Status da Ordem de Compra atualizado para ${status}`);
   };
@@ -596,6 +690,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updated = [newWaste, ...wasteRecords];
     setWasteRecordsState(updated);
     StorageService.saveWasteRecords(updated);
+    if (isSupabaseConfigured()) {
+      SupabaseService.insertWasteRecord(newWaste).catch(e => console.warn('Falha Supabase waste record', e));
+    }
     StorageService.logAction('create', 'inventory', newWaste.id, newWaste.itemName, undefined, `Perda: R$ ${newWaste.totalCost}`, `Motivo: ${newWaste.reason}`);
     showToast('Registro de desperdício adicionado para aprendizado da IA.');
   };
@@ -642,7 +739,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         userText,
         {
           guests: totalGuestsToday,
-          occupancyPercent: 88,
+          occupancyPercent: totalGuestsToday > 0 ? Math.min(100, Math.round((totalGuestsToday / 150) * 100)) : 0,
           mealPlans,
           inventory: ingredients,
           recipes,
