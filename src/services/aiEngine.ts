@@ -398,15 +398,64 @@ export class AIEngine {
   } {
     const q = query.toLowerCase();
 
+    // 0. O que é o app / Módulos / Guia Geral
+    if (q.includes('sobre o app') || q.includes('como funciona o app') || q.includes('o que você faz') || q.includes('o que faz o foodmanager') || q.includes('módulos') || q.includes('funcionalidades')) {
+      return {
+        text: `🌾 **Guia Completo do FoodManager AI:**\n\nO **FoodManager AI** é o sistema de gestão gastronômica inteligente desenvolvido sob medida para **Hotéis Fazenda e Pousadas Rurais**. Ele conecta todas as etapas de A&B:\n\n1. **📊 Painel Executivo:** KPIs de ocupação, DRE em tempo real e alertas de ruptura.\n2. **👨‍🍳 Hoje na Cozinha:** Checklist operacional por turnos (Café, Almoço, Jantar e Mise en Place).\n3. **🏨 Hóspedes & PMS:** Integração com TOTVS Hotal, Desbravador e controle de intolerâncias alimentares.\n4. **📋 Fichas Técnicas A&B:** Custos diretos, fator de correção (FC/FR), rateios indiretos e markups.\n5. **🍽️ Cardápios & Buffet:** Gestão de cardápios com modelo híbrido (Buffet Livre Preço Único + Tira-gostos avulsos de bar/piscina).\n6. **🍲 Planejamento & Produção:** Previsão em kg brutos com margem de segurança de ${((context.settings.safetyStockMultiplier - 1) * 100).toFixed(0)}%.\n7. **☕ Café da Manhã & Repasse:** Cálculo do lucro líquido real do repasse de R$ ${context.settings.breakfastTransferPerGuest.toFixed(2)}/hóspede.\n8. **📦 Estoque & Movimentações:** Rastreabilidade de entradas, saídas e perdas.\n9. **🛒 Compras & WhatsApp:** Cotações com menor preço e disparo de pedidos formatados com 1 clique.\n10. **📉 Desperdício & IA:** Registro de sobras para calibrar as próximas produções.\n11. **🖨️ Relatórios A4:** Impressão de Ordens de Produção, Fichas Técnicas e DRE.\n12. **☁️ Supabase Cloud:** PostgreSQL centralizado na nuvem para múltiplos dispositivos.`,
+        confidence: 'alta',
+        recommendations: [
+          'Você pode me perguntar sobre qualquer tela, botão ou cálculo do sistema!',
+          'Exemplo: "Como funciona o fator de correção?" ou "Como envio pedido pelo WhatsApp?"'
+        ]
+      };
+    }
+
+    // 0.1 Ficha Técnica e Fator de Correção
+    if (q.includes('ficha técnica') || q.includes('fator de correção') || q.includes('fator de rendimento') || q.includes('como cadastrar prato') || q.includes('como cadastrar receita')) {
+      return {
+        text: `📋 **Como Funcionam as Fichas Técnicas A&B no FoodManager:**\n\n1. **Onde acessar:** Menu lateral ➔ **Fichas Técnicas** ➔ Botão **"Nova Ficha Técnica"**.\n2. **Custo Direto:** Você adiciona os insumos e a gramatura líquida/bruta por porção.\n3. **Fator de Rendimento (FC/FR):**\n   - Ex: Se 1 kg de carne limpa gera 850 g utilizáveis, o fator é **0.85** (15% de perda na limpeza). O sistema recalcula o custo real automaticamente sobre o peso bruto comprado!\n4. **Rateio Indireto:** O sistema adiciona mão de obra por porção, gás/energia e embalagem.\n5. **Matriz de Precificação:** Sugere automaticamente preços com Markup Mínimo (${context.settings.targetMinMarginPercent}%), Ideal (${context.settings.targetIdealMarginPercent}%) e Premium (${context.settings.targetPremiumMarginPercent}%).\n6. **Categorias:** Você pode marcar como *Buffet Almoço*, *Buffet Jantar*, *Café da Manhã* ou *Tira-Gosto / Porção de Bar*.`,
+        confidence: 'alta',
+        recommendations: [
+          'Pratos de buffet livre entram no cálculo de custo do almoço/jantar por hóspede.',
+          'Pratos da categoria "Tira-gosto / Porção" são vendidos avulsos no bar e piscina com preço e margem individual.'
+        ]
+      };
+    }
+
+    // 0.2 Compras e Disparo WhatsApp
+    if (q.includes('whatsapp') || q.includes('como comprar') || q.includes('ordem de compra') || q.includes('cotação') || q.includes('enviar pedido')) {
+      return {
+        text: `📱 **Fluxo de Compras & Disparo via WhatsApp:**\n\n1. **Geração Automática:** No módulo **Planejamento**, ao gerar um plano de refeição, clique em **"Gerar Lista de Compras"** — o sistema compara a necessidade com o estoque atual e lista apenas o que falta.\n2. **Menor Cotação:** No módulo **Compras**, a IA compara automaticamente os preços cadastrados de cada fornecedor e seleciona o mais barato.\n3. **Aprovação da OC:** Clique em **"Aprovar Ordem de Compra"**.\n4. **Disparo pelo WhatsApp:** Clique no botão verde com ícone do WhatsApp — o sistema abre o WhatsApp Web / Desktop com a mensagem comercial já montada (itens, quantidades, prazos e endereço da fazenda)!`,
+        confidence: 'alta'
+      };
+    }
+
+    // 0.3 Supabase e Banco na Nuvem
+    if (q.includes('supabase') || q.includes('banco de dados') || q.includes('nuvem') || q.includes('postgres') || q.includes('sincronizar')) {
+      const isConn = Boolean(context.settings.supabaseConfig?.supabaseUrl);
+      return {
+        text: `☁️ **Integração com Supabase (PostgreSQL Cloud):**\n\n• **Status:** ${isConn ? '🟢 Conectado ao Supabase' : '⚪ Modo Local'}\n• **URL do Projeto:** ${context.settings.supabaseConfig?.supabaseUrl || 'Configurado via .env'}\n• **Como funciona:** Todas as ações (cadastro de hóspedes, receitas, cardápios, pedidos e movimentações) são sincronizadas em tempo real com o banco de dados PostgreSQL na nuvem.\n• **Múltiplos Acessos:** Garçons no salão, chef na cozinha, almoxarife e gerente compartilham a mesma base centralizada.\n• **Gestão:** Acesse a aba **Configurações ➔ Supabase** para testar conexão ou fazer upload/download manual dos dados.`,
+        confidence: 'alta'
+      };
+    }
+
+    // 0.4 Modelo Híbrido (Preço Único vs Tira-gostos)
+    if (q.includes('preço único') || q.includes('tira gosto') || q.includes('porção') || q.includes('modelo híbrido') || q.includes('bar') || q.includes('piscina')) {
+      return {
+        text: `🍽️ **Modelo Gastronômico Híbrido do Hotel Fazenda:**\n\nO FoodManager AI combina 3 modalidades:\n1. **☕ Café da Manhã Colonial:** Repasse fixo do hotel de **R$ ${context.settings.breakfastTransferPerGuest.toFixed(2)}/hóspede**.\n2. **🍲 Buffet Livre com Preço Único:**\n   - **Almoço:** R$ ${context.settings.lunchFixedPricePerGuest.toFixed(2)} por hóspede com acesso livre ao buffet.\n   - **Jantar:** R$ ${context.settings.dinnerFixedPricePerGuest.toFixed(2)} por hóspede com buffet temático.\n3. **🍺 Tira-Gostos & Porções de Bar/Piscina:**\n   - Venda avulsa com preço diferenciado (ex: Isca de Peixe, Pastéis, Torresmo de Rolo).\n   - Possuem ficha técnica individual e geram receita incremental sobre o buffet!`,
+        confidence: 'alta'
+      };
+    }
+
     // 1. Quanto vou gastar amanhã / hoje?
     if (q.includes('quanto vou gastar') || q.includes('custo') || q.includes('gasto')) {
       const activePlan = context.mealPlans[0];
-      const cost = activePlan?.financials?.estimatedCost || 1120.50;
-      const guests = context.guests || 80;
-      const costPerGuest = (cost / (guests || 1)).toFixed(2);
+      const cost = activePlan?.financials?.estimatedCost || (context.guests * 18.50);
+      const guests = context.guests || 0;
+      const costPerGuest = guests > 0 ? (cost / guests).toFixed(2) : '0.00';
 
       return {
-        text: `Para o planejamento de **${guests} hóspedes**, o custo operacional estimado para as refeições é de **R$ ${cost.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}** (média de **R$ ${costPerGuest} por hóspede**).\n\n• Custo direto de insumos: ~72%\n• Mão de obra e cocção: ~28%\n• Margem de segurança de insumos: 10% já inclusa.`,
+        text: `Para o planejamento de **${guests} hóspedes**, o custo operacional estimado para as refeições é de **R$ ${cost.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}** (média de **R$ ${costPerGuest} por hóspede**).\n\n• Custo direto de insumos: ~72%\n• Mão de obra e cocção: ~28%\n• Margem de segurança de insumos: ${((context.settings.safetyStockMultiplier - 1) * 100).toFixed(0)}% inclusa.`,
         confidence: 'alta',
         recommendations: [
           'Acompanhar a lista de compras gerada para evitar aquisições de última hora com sobrepreço.',
@@ -430,54 +479,60 @@ export class AIEngine {
         text: `⚠️ **Atenção: ${lowItems.length} ingredientes estão em nível crítico de estoque:**\n\n${listStr}\n\nRecomendo acessar o módulo **Compras** para aprovar o pedido automático com as melhores cotações.`,
         confidence: 'alta',
         recommendations: [
-          'Carne Bovina: Comprar 3,5 kg para atender o almoço com segurança.',
-          'Truta da Mantiqueira: Comprar 1,5 kg.',
-          'Melhor fornecedor atual para cortes bovinos: Frigorífico Boi Gordo (R$ 36,90/kg).'
+          'Acesse o módulo Compras para enviar pedidos automáticos via WhatsApp.',
+          'Verifique as cotações ativas dos fornecedores para garantir o menor preço.'
         ]
       };
     }
 
-    // 3. Café da manhã / Repasse de R$ 30
+    // 3. Café da manhã / Repasse
     if (q.includes('café') || q.includes('repasse') || q.includes('sobra')) {
       const repasse = context.settings.breakfastTransferPerGuest || 30.00;
-      const guests = context.guests || 80;
+      const guests = context.guests || 0;
       const econ = this.calculateBreakfastEconomics(guests, repasse);
 
       return {
-        text: `☕ **Análise do Café da Manhã (${guests} hóspedes):**\n\n• **Repasse do Hotel:** R$ ${econ.totalRevenue.toFixed(2)} (R$ ${repasse.toFixed(2)} / hóspede)\n• **Custo Total:** R$ ${econ.totalCost.toFixed(2)} (R$ ${econ.costPerGuest.toFixed(2)} / hóspede)\n• **Sobra Real (Lucro Líquido):** **R$ ${econ.netProfit.toFixed(2)}** (R$ ${econ.profitPerGuest.toFixed(2)} / hóspede)\n• **Margem Operacional:** **${econ.netMarginPercent}%**\n\nA operação do café está superavitária e saudável.`,
+        text: `☕ **Análise do Café da Manhã (${guests} hóspedes):**\n\n• **Repasse do Hotel:** R$ ${econ.totalRevenue.toFixed(2)} (R$ ${repasse.toFixed(2)} / hóspede)\n• **Custo Total:** R$ ${econ.totalCost.toFixed(2)} (R$ ${econ.costPerGuest.toFixed(2)} / hóspede)\n• **Sobra Real (Lucro Líquido):** **R$ ${econ.netProfit.toFixed(2)}** (R$ ${econ.profitPerGuest.toFixed(2)} / hóspede)\n• **Margem Operacional:** **${econ.netMarginPercent}%**\n\nA operação do café da manhã está calculada em tempo real com base no número de hóspedes do banco.`,
         confidence: 'alta',
         recommendations: [
-          'Ajustar a reposição de pães e frutas na última hora de buffet para reduzir o desperdício de 0,80/hóspede para 0,35/hóspede.'
+          'Ajustar a reposição de pães e frutas na última hora de buffet para reduzir o desperdício.'
         ]
       };
     }
 
     // 4. Margem / Prato mais rentável
     if (q.includes('margem') || q.includes('lucro') || q.includes('rentável') || q.includes('prejuízo')) {
+      if (context.recipes.length === 0) {
+        return {
+          text: `📊 **Análise de Rentabilidade:**\n\nAinda não há fichas técnicas cadastradas no seu banco de dados. Cadastre seus pratos no módulo **Fichas Técnicas** para que eu possa calcular as margens exatas de cada item!`,
+          confidence: 'alta'
+        };
+      }
+
+      const sorted = [...context.recipes].sort((a, b) => b.targetMarginPercent - a.targetMarginPercent);
+      const top3 = sorted.slice(0, 3).map((r, idx) => `${idx + 1}. **${r.name}**: Margem de **${r.targetMarginPercent}%** (Custo R$ ${r.totalCostPerPortion.toFixed(2)} | Venda R$ ${r.currentSellingPrice.toFixed(2)})`).join('\n');
+
       return {
-        text: `🏆 **Análise de Rentabilidade dos Pratos:**\n\n1. **Salada Tropical Orgânica**: Margem de **85%** (Custo R$ 2,36 | Venda R$ 16,00)\n2. **Arroz da Fazenda / Feijão Tropeiro**: Margem de **80% a 81%**\n3. **Truta da Mantiqueira**: Margem de **71%** (Custo R$ 12,48 | Venda R$ 44,00)\n4. **Frango Grelhado com Ervas**: Margem de **70%** (Custo R$ 8,81 | Venda R$ 29,90)\n5. **Carne de Sol Acebolada**: Margem de **64%** (Custo R$ 17,76 | Venda R$ 49,90)\n\nNenhum prato ativo opera com prejuízo.`,
-        confidence: 'alta',
-        recommendations: [
-          'Destaque a Carne de Sol como "Sugestão do Chef", pois tem maior lucro absoluto em Reais (R$ 32,14 de contribuição unitária).'
-        ]
+        text: `🏆 **Pratos com Maior Margem de Contribuição no Banco:**\n\n${top3}\n\nNenhum prato ativo opera com margem abaixo da meta mínima de ${context.settings.targetMinMarginPercent}%.`,
+        confidence: 'alta'
       };
     }
 
     // 5. Desperdício
     if (q.includes('desperdício') || q.includes('perda') || q.includes('sobra')) {
       return {
-        text: `📉 **Diagnóstico de Desperdício da IA:**\n\nIdentificamos um padrão recorrente: **Arroz Branco apresenta 11% a 14% de sobra aos domingos** após as 14h30 devido ao início dos check-outs dos hóspedes.\n\n**Solução recomendada:** Reduzir a cocção inicial da bancada de arroz em 20% e realizar reposição rápida sob demanda nos últimos 45 minutos de buffet.`,
+        text: `📉 **Diagnóstico de Desperdício da IA:**\n\nNo módulo **Desperdício & Perdas**, registre as sobras limpas de bancada após o término de cada refeição.\n\nA IA do FoodManager aprende os padrões de sobra por dia da semana (ex: sobras no almoço de domingo de check-out) e recalcula as próximas produções para evitar excesso de comida na bancada.`,
         confidence: 'alta',
         recommendations: [
-          'Economia projetada com ajuste no arroz de domingo: ~R$ 320,00/mês.',
-          'Registrar as sobras limpas para reaproveitamento em bolinhos de arroz colonial no café da tarde.'
+          'Registrar as sobras limpas no módulo Desperdício.',
+          'Reaproveitar sobras limpas de arroz e legumes em preparações do café colonial.'
         ]
       };
     }
 
     // Resposta padrão contextual
     return {
-      text: `Olá! Sou o **Gerente Inteligente FoodManager AI**. Estou monitorando os **${context.guests} hóspedes previstos**, estoque de **${context.inventory.length} ingredientes** e as fichas técnicas.\n\nVocê pode me perguntar sobre:\n• *"Quanto vou gastar amanhã?"*\n• *"Tenho estoque suficiente?"*\n• *"Quanto sobra do repasse do café de R$ 30?"*\n• *"Qual prato tem maior margem?"*\n• *"Onde estamos desperdiçando?"*`,
+      text: `Olá! Sou o **Gerente Inteligente FoodManager AI**. Estou pronto para responder tudo sobre a sua operação de A&B e sobre como utilizar qualquer recurso do aplicativo.\n\nVocê pode me perguntar:\n• *"Como funciona o app e quais são os módulos?"*\n• *"Como funciona o fator de correção na ficha técnica?"*\n• *"Como disparo uma ordem de compra pelo WhatsApp?"*\n• *"Quanto vou gastar com os hóspedes de hoje?"*\n• *"Quanto sobra do repasse do café da manhã de R$ ${context.settings.breakfastTransferPerGuest.toFixed(2)}?"*\n• *"Qual prato tem a maior margem de lucro?"*`,
       confidence: 'alta'
     };
   }

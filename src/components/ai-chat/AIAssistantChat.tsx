@@ -60,11 +60,13 @@ export const AIAssistantChat: React.FC = () => {
   ];
 
   const quickPrompts = [
-    { label: 'Quanto vou gastar amanhã?', query: 'Quanto vou gastar amanhã com as refeições previstas?' },
-    { label: 'Tenho estoque suficiente?', query: 'Tenho estoque suficiente para o almoço de amanhã ou o que preciso comprar?' },
-    { label: 'Quanto sobra do café (R$ 30)?', query: 'Quanto sobra do repasse de R$ 30 do café da manhã?' },
-    { label: 'Qual prato tem maior margem?', query: 'Qual prato possui maior margem de lucro e qual devo destacar?' },
-    { label: 'Onde estamos desperdiçando?', query: 'Onde estamos desperdiçando alimentos e como economizar?' }
+    { label: '🌾 Como funciona o app e os módulos?', query: 'Me explique como funciona o FoodManager AI e quais são os módulos disponíveis?' },
+    { label: '📋 Como usar o Fator de Correção?', query: 'Como funciona o Fator de Correção e Rendimento nas Fichas Técnicas?' },
+    { label: '📱 Como disparar pedido no WhatsApp?', query: 'Como faço para enviar uma ordem de compra pelo WhatsApp para o fornecedor?' },
+    { label: '🍽️ Como funciona o Buffet de Preço Único?', query: 'Como funciona o modelo de Buffet Livre com Preço Único e tira-gostos avulsos?' },
+    { label: '💰 Quanto vou gastar com os hóspedes de hoje?', query: 'Quanto vou gastar com as refeições previstas para hoje?' },
+    { label: '☕ Quanto sobra do café (R$ 30)?', query: 'Quanto sobra do repasse de R$ 30 do café da manhã?' },
+    { label: '☁️ Como funciona a sincronização no Supabase?', query: 'Como o FoodManager sincroniza com o banco de dados Supabase na nuvem?' }
   ];
 
   useEffect(() => {
