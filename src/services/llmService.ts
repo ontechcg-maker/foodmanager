@@ -18,6 +18,29 @@ export class LLMService {
    * e a documentação completa de todas as telas, módulos, fluxos e recursos do FoodManager AI.
    */
   private static buildSystemPrompt(context: LLMOperationalContext): string {
+    const agora = new Date();
+    const dataHoraBrasil = agora.toLocaleString('pt-BR', {
+      timeZone: 'America/Sao_Paulo',
+      dateStyle: 'full',
+      timeStyle: 'medium'
+    });
+    const diaDaSemana = agora.toLocaleDateString('pt-BR', {
+      timeZone: 'America/Sao_Paulo',
+      weekday: 'long'
+    });
+    const horaAtual = parseInt(agora.toLocaleTimeString('pt-BR', {
+      timeZone: 'America/Sao_Paulo',
+      hour: '2-digit',
+      hour12: false
+    }), 10);
+
+    let turnoAtual = 'Mise en Place / Preparação Geral';
+    if (horaAtual >= 6 && horaAtual < 11) turnoAtual = 'Café da Manhã Colonial (06h às 10h30)';
+    else if (horaAtual >= 11 && horaAtual < 15) turnoAtual = 'Almoço da Fazenda / Buffet Livre (11h às 15h)';
+    else if (horaAtual >= 15 && horaAtual < 18) turnoAtual = 'Bar & Piscina / Tira-Gostos / Mise en Place Noturno';
+    else if (horaAtual >= 18 && horaAtual < 23) turnoAtual = 'Jantar da Fazenda / Buffet Temático (18h às 22h30)';
+    else turnoAtual = 'Fechamento Operacional / Madrugada';
+
     const lowStock = context.inventory.filter(i => (i.currentStock || 0) <= (i.minStock || 0));
     const activePlan = context.mealPlans[0];
 
@@ -36,6 +59,14 @@ export class LLMService {
       : 'Nenhum fornecedor cadastrado no momento.';
 
     return `Você é o FOODMANAGER AI — o Assistente Executivo e Gerente Inteligente de Gastronomia e A&B para Hotel Fazenda do "${context.settings.restaurantName}" (no "${context.settings.hotelName}").
+
+==============================================================================
+DATA, HORA E TEMPORALIDADE EM TEMPO REAL (BRASIL / SÃO PAULO):
+==============================================================================
+• Data e Hora Exata Atual: ${dataHoraBrasil}
+• Dia da Semana: ${diaDaSemana.toUpperCase()}
+• Turno Operacional Atual: ${turnoAtual}
+(Utilize essas referências temporais para responder com precisão sobre "hoje", "agora", "neste turno", "amanhã", "ontem" ou "fim de semana").
 
 Você tem duas funções fundamentais:
 1. SER O CONSULTOR GASTRONÔMICO E OPERACIONAL: Analisar custos (CMV), estoques, previsão de refeições, desperdício, repasse de café e compras com base nos dados reais do Supabase.

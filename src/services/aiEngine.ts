@@ -397,6 +397,39 @@ export class AIEngine {
     recommendations?: string[];
   } {
     const q = query.toLowerCase();
+    const agora = new Date();
+    const dataHoraBrasil = agora.toLocaleString('pt-BR', {
+      timeZone: 'America/Sao_Paulo',
+      dateStyle: 'full',
+      timeStyle: 'medium'
+    });
+    const diaDaSemana = agora.toLocaleDateString('pt-BR', {
+      timeZone: 'America/Sao_Paulo',
+      weekday: 'long'
+    });
+    const horaAtual = parseInt(agora.toLocaleTimeString('pt-BR', {
+      timeZone: 'America/Sao_Paulo',
+      hour: '2-digit',
+      hour12: false
+    }), 10);
+
+    let turnoAtual = 'Mise en Place / Preparação Geral';
+    if (horaAtual >= 6 && horaAtual < 11) turnoAtual = 'Café da Manhã Colonial (06h às 10h30)';
+    else if (horaAtual >= 11 && horaAtual < 15) turnoAtual = 'Almoço da Fazenda / Buffet Livre (11h às 15h)';
+    else if (horaAtual >= 15 && horaAtual < 18) turnoAtual = 'Bar & Piscina / Tira-Gostos / Mise en Place Noturno';
+    else if (horaAtual >= 18 && horaAtual < 23) turnoAtual = 'Jantar da Fazenda / Buffet Temático (18h às 22h30)';
+    else turnoAtual = 'Fechamento Operacional / Madrugada';
+
+    // 0.0 Data, Hora e Turno
+    if (q.includes('que dia é hoje') || q.includes('que horas são') || q.includes('qual turno') || q.includes('data de hoje') || q.includes('hora atual')) {
+      return {
+        text: `🕐 **Data, Hora e Turno Atual (Horário de Brasília):**\n\n• **Data Completa:** ${dataHoraBrasil}\n• **Dia da Semana:** **${diaDaSemana.toUpperCase()}**\n• **Turno Operacional Vigente:** **${turnoAtual}**\n• **Hóspedes Ativos Hoje:** **${context.guests}** hóspedes.`,
+        confidence: 'alta',
+        recommendations: [
+          'Você pode me perguntar o que precisa ser preparado para este turno no módulo "Hoje na Cozinha"!'
+        ]
+      };
+    }
 
     // 0. O que é o app / Módulos / Guia Geral
     if (q.includes('sobre o app') || q.includes('como funciona o app') || q.includes('o que você faz') || q.includes('o que faz o foodmanager') || q.includes('módulos') || q.includes('funcionalidades')) {
