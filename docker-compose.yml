@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  foodmanager-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-https://orlddgzytlztthylzsyl.supabase.co}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ybGRkZ3p5dGx6dHRoeWx6c3lsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcxNjM0MTIsImV4cCI6MjEwMjczOTQxMn0.xCrVwRpsSviYPqvScPRy60nCG9t3V0HhZ4ax2N0wj0o}
+        VITE_GEMINI_API_KEY: ${VITE_GEMINI_API_KEY:-}
+        VITE_OPENROUTER_API_KEY: ${VITE_OPENROUTER_API_KEY:-}
+    container_name: foodmanager_app
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      - NODE_ENV=production

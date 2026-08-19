@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-fazenda-bg: #0c0e12;
+    --color-fazenda-surface: #15181e;
+    --color-fazenda-card: #1c2028;
+    --color-fazenda-border: #2c323f;
+    --color-fazenda-primary: #d97706;
+    --color-fazenda-primary-hover: #b45309;
+    --color-fazenda-accent: #059669;
+    --color-fazenda-warm: #ca8a04;
+  }
+
+  body {
+    background-color: var(--color-fazenda-bg);
+    color: #f3f4f6;
+    font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #111419;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2a313d;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3e4859;
+}
+
+/* Glassmorphism Classes */
+.glass-panel {
+  background: rgba(22, 27, 34, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-panel-warm {
+  background: rgba(28, 24, 20, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(217, 119, 6, 0.15);
+}
+
+.glass-dropdown {
+  background: rgba(20, 24, 30, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 35px -5px rgba(0, 0, 0, 0.6);
+}
+
+/* Gradients */
+.gradient-gold {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #92400e 100%);
+}
+
+.gradient-forest {
+  background: linear-gradient(135deg, #10b981 0%, #059669 50%, #064e3b 100%);
+}
+
+.gradient-card-header {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+.gradient-hero {
+  background: radial-gradient(circle at 50% 0%, rgba(217, 119, 6, 0.15) 0%, rgba(5, 150, 105, 0.05) 50%, rgba(12, 14, 18, 0) 100%);
+}
+
+/* Animations */
+@keyframes pulse-subtle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.02); }
+}
+
+.animate-pulse-subtle {
+  animation: pulse-subtle 3s ease-in-out infinite;
+}
+
+@keyframes float-badge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.animate-float {
+  animation: float-badge 2.5s ease-in-out infinite;
+}
+
+/* High-End Clean Print Rules */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 15mm 12mm 15mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #18181b !important;
+    font-size: 11pt !important;
+  }
+
+  /* Ocultar todos os elementos de tela */
+  nav, aside, button, .no-print, [role="navigation"] {
+    display: none !important;
+  }
+
+  /* Exibir a folha de relatório limpa */
+  .printable-report-sheet {
+    display: block !important;
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #18181b !important;
+  }
+
+  /* Garantir que tabelas não quebrem feio no meio de linhas */
+  tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+}
